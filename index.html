@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextPro - Editor de Texto Online</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <h1>📝 TextPro</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn-header" onclick="newDocument()">📄 Novo</button>
+                <button class="btn-header" onclick="openDocument()">📂 Abrir</button>
+                <button class="btn-header" onclick="saveDocument()">💾 Salvar</button>
+                <button class="btn-header" onclick="exportDocument()">📤 Exportar</button>
+                <button class="btn-header" onclick="toggleTheme()">🌙 Tema</button>
+            </div>
+        </header>
+
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="execCommand('undo')" title="Desfazer">↶</button>
+                <button class="tool-btn" onclick="execCommand('redo')" title="Refazer">↷</button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <div class="toolbar-group">
+                <select class="font-select" onchange="changeFontFamily(this.value)">
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Helvetica">Helvetica</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Comic Sans MS">Comic Sans MS</option>
+                </select>
+                
+                <select class="font-size-select" onchange="changeFontSize(this.value)">
+                    <option value="8">8</option>
+                    <option value="10">10</option>
+                    <option value="12">12</option>
+                    <option value="14" selected>14</option>
+                    <option value="16">16</option>
+                    <option value="18">18</option>
+                    <option value="20">20</option>
+                    <option value="24">24</option>
+                    <option value="28">28</option>
+                    <option value="32">32</option>
+                    <option value="36">36</option>
+                    <option value="48">48</option>
+                </select>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="execCommand('bold')" title="Negrito"><b>B</b></button>
+                <button class="tool-btn" onclick="execCommand('italic')" title="Itálico"><i>I</i></button>
+                <button class="tool-btn" onclick="execCommand('underline')" title="Sublinhado"><u>U</u></button>
+                <button class="tool-btn" onclick="execCommand('strikeThrough')" title="Riscado"><s>S</s></button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <div class="toolbar-group">
+                <input type="color" class="color-picker" onchange="changeTextColor(this.value)" title="Cor do Texto">
+                <input type="color" class="color-picker" onchange="changeBackgroundColor(this.value)" title="Cor de Fundo" value="#ffffff">
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="execCommand('justifyLeft')" title="Alinhar à Esquerda">⬅</button>
+                <button class="tool-btn" onclick="execCommand('justifyCenter')" title="Centralizar">⬌</button>
+                <button class="tool-btn" onclick="execCommand('justifyRight')" title="Alinhar à Direita">➡</button>
+                <button class="tool-btn" onclick="execCommand('justifyFull')" title="Justificar">⬍</button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="execCommand('insertUnorderedList')" title="Lista com Marcadores">• Lista</button>
+                <button class="tool-btn" onclick="execCommand('insertOrderedList')" title="Lista Numerada">1. Lista</button>
+                <button class="tool-btn" onclick="insertTable()" title="Inserir Tabela">📊 Tabela</button>
+                <button class="tool-btn" onclick="insertLink()" title="Inserir Link">🔗 Link</button>
+                <button class="tool-btn" onclick="insertImage()" title="Inserir Imagem">🖼️ Imagem</button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="findReplace()" title="Localizar e Substituir">🔍 Localizar</button>
+                <button class="tool-btn" onclick="insertDate()" title="Inserir Data">📅 Data</button>
+                <button class="tool-btn" onclick="wordCount()" title="Contar Palavras">📊 Palavras</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="document-info">
+                    <h3>📄 Documento</h3>
+                    <div class="info-item">
+                        <span class="info-label">Nome:</span>
+                        <input type="text" id="documentName" value="Documento sem título" onchange="updateDocumentName()">
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Palavras:</span>
+                        <span id="wordCountDisplay">0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Caracteres:</span>
+                        <span id="charCountDisplay">0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Última modificação:</span>
+                        <span id="lastModified">Nunca</span>
+                    </div>
+                </div>
+
+                <div class="recent-documents">
+                    <h3>📚 Documentos Recentes</h3>
+                    <div class="recent-list" id="recentList">
+                        <div class="empty-recent">Nenhum documento recente</div>
+                    </div>
+                </div>
+
+                <div class="templates">
+                    <h3>📋 Modelos</h3>
+                    <div class="template-list">
+                        <button class="template-btn" onclick="loadTemplate('carta')">📝 Carta</button>
+                        <button class="template-btn" onclick="loadTemplate('curriculo')">👤 Currículo</button>
+                        <button class="template-btn" onclick="loadTemplate('relatorio')">📊 Relatório</button>
+                        <button class="template-btn" onclick="loadTemplate('artigo')">📰 Artigo</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="editor-container">
+                <div class="editor-header">
+                    <div class="zoom-controls">
+                        <button class="zoom-btn" onclick="changeZoom(-10)">🔍-</button>
+                        <span id="zoomLevel">100%</span>
+                        <button class="zoom-btn" onclick="changeZoom(10)">🔍+</button>
+                    </div>
+                    <div class="view-controls">
+                        <button class="view-btn active" onclick="setView('edit')" data-view="edit">✏️ Editar</button>
+                        <button class="view-btn" onclick="setView('preview')" data-view="preview">👁️ Visualizar</button>
+                        <button class="view-btn" onclick="setView('split')" data-view="split">⚌ Dividido</button>
+                    </div>
+                </div>
+
+                <div class="editor-area" id="editorArea">
+                    <div class="editor-wrapper">
+                        <div class="page-ruler" id="pageRuler"></div>
+                        <div class="editor" id="editor" contenteditable="true" spellcheck="true"></div>
+                    </div>
+                    <div class="preview-wrapper" id="previewWrapper" style="display: none;">
+                        <div class="preview" id="preview"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-left">
+                <span id="cursorPosition">Linha 1, Coluna 1</span>
+                <span class="status-separator">|</span>
+                <span id="documentStats">0 palavras, 0 caracteres</span>
+            </div>
+            <div class="status-right">
+                <span id="saveStatus">Salvo</span>
+                <span class="status-separator">|</span>
+                <span id="currentTime"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais -->
+    <div class="modal" id="findReplaceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Localizar e Substituir</h3>
+                <span class="close" onclick="closeModal('findReplaceModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="findText">Localizar:</label>
+                    <input type="text" id="findText" placeholder="Digite o texto a localizar">
+                </div>
+                <div class="form-group">
+                    <label for="replaceText">Substituir por:</label>
+                    <input type="text" id="replaceText" placeholder="Digite o texto substituto">
+                </div>
+                <div class="form-options">
+                    <label><input type="checkbox" id="caseSensitive"> Diferenciar maiúsculas/minúsculas</label>
+                    <label><input type="checkbox" id="wholeWord"> Palavra inteira</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="findNext()">Localizar Próximo</button>
+                <button class="btn-primary" onclick="replaceAll()">Substituir Tudo</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="tableModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Inserir Tabela</h3>
+                <span class="close" onclick="closeModal('tableModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="tableRows">Linhas:</label>
+                    <input type="number" id="tableRows" value="3" min="1" max="20">
+                </div>
+                <div class="form-group">
+                    <label for="tableCols">Colunas:</label>
+                    <input type="number" id="tableCols" value="3" min="1" max="10">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('tableModal')">Cancelar</button>
+                <button class="btn-primary" onclick="createTable()">Inserir</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <input type="file" id="fileInput" style="display: none;" accept=".txt,.html,.md" onchange="handleFileOpen(event)">
+    <input type="file" id="imageInput" style="display: none;" accept="image/*" onchange="handleImageInsert(event)">
+
+    <script src="script.js"></script>
+</body>
+</html>
